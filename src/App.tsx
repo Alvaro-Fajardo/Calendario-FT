@@ -123,7 +123,7 @@ export default function App() {
           Notification.permission === 'granted'
         ) {
           try {
-            new Notification(`The Flames Calendar · Contactar cliente`, {
+            new Notification(`Calendario FT · Contactar cliente`, {
               body: `${alarm.event.name} (${alarm.event.contactPerson || 'Cliente'})`,
             });
           } catch {
@@ -309,7 +309,7 @@ export default function App() {
             onClick={() => setView('portada')}
             className="font-display text-xl font-semibold tracking-tight text-[#2E5A3E] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            The Flames Calendar
+            Calendario FT
           </button>
 
           {/* Zona 2: Enlaces de navegación */}
@@ -496,7 +496,7 @@ export default function App() {
       <footer className="border-t border-[#E2E0D8] bg-[#FAF9F6] mt-12">
         <div className="max-w-7xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#585C57]">
           <span className="font-display font-medium text-[#2E5A3E]">
-            The Flames Calendar
+            Calendario FT
           </span>
           <span>
             Calendario anual, historial y avisos de recontratación para food truck
