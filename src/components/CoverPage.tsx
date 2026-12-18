@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ArrowRight, Bell, Calendar, History, Truck } from 'lucide-react';
 import { MONTHS_SHORT_ES } from '../utils/dateAndAlarm';
 
@@ -13,8 +12,6 @@ interface CoverPageProps {
   onCreateEvent: () => void;
 }
 
-const COVER_IMAGE_PATH = '/src/assets/images/the_flames_green_container_1796851936457.jpg';
-
 export function CoverPage({
   isAuthenticated,
   authLoading,
@@ -25,8 +22,6 @@ export function CoverPage({
   onOpenAlarms,
   onCreateEvent,
 }: CoverPageProps) {
-  const [imgFailed, setImgFailed] = useState(false);
-
   return (
     <div className="relative overflow-hidden">
       {/* Fondo de calendario anual difuminado detrás del remolque food truck */}
@@ -78,7 +73,7 @@ export function CoverPage({
               Gestión anual de eventos y recontrataciones para food truck
             </p>
             <h1 className="font-display text-4xl lg:text-5xl font-semibold text-[#2E5A3E] leading-[1.1] tracking-tight mb-5 text-balance">
-              The Flames Calendar
+              Calendario FT
             </h1>
             <p className="text-base text-[#242624] leading-relaxed mb-4">
               Organiza tu calendario anual, conserva el registro completo de años
@@ -141,30 +136,18 @@ export function CoverPage({
 
           {/* Columna visual: Remolque Food Truck contenedor verde pálido sobre calendario difuminado */}
           <div className="lg:col-span-7 relative rounded-xl overflow-hidden border border-[#E2E0D8] bg-[#FAF9F6] min-h-[360px] lg:min-h-[480px]">
-            {!imgFailed ? (
-              <img
-                src={COVER_IMAGE_PATH}
-                alt="Remolque food truck tipo contenedor verde pálido The Flames sobre calendario anual difuminado"
-                referrerPolicy="no-referrer"
-                onError={() => setImgFailed(true)}
-                className="w-full h-full object-cover object-center lg:h-full"
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-10 bg-[#ECEAE2] text-center">
-                <Truck className="w-16 h-16 text-[#2E5A3E] mb-4" />
-                <p className="font-display text-xl font-semibold text-[#2E5A3E]">
-                  The Flames Calendar
-                </p>
-                <p className="text-sm text-[#585C57] mt-1">
-                  Remolque food truck contenedor verde pálido · Planificación anual
-                </p>
-              </div>
-            )}
+            <div className="w-full h-full min-h-[360px] lg:min-h-[480px] flex flex-col items-center justify-center p-10 bg-gradient-to-br from-[#2E5A3E] to-[#1E3D2A] text-center">
+              <Truck className="w-20 h-20 text-white mb-5" />
+              <p className="font-display text-3xl font-semibold text-white">Calendario FT</p>
+              <p className="text-sm text-white/85 mt-2 max-w-sm">
+                El calendario de eventos para food trucks: fechas, historial, facturación y alarmas de recontratación.
+              </p>
+            </div>
 
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#242624]/80 via-[#242624]/30 to-transparent px-6 py-4 flex items-end justify-between gap-4">
               <div className="text-white">
                 <p className="text-sm font-medium">
-                  The Flames · Remolque contenedor
+                  Calendario FT · Food trucks
                 </p>
                 <p className="text-xs text-white/85 mt-0.5">
                   Calendario multi-año · Facturación · Alarmas anuales automáticas

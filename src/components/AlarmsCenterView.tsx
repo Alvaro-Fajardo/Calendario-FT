@@ -274,7 +274,7 @@ export function AlarmsCenterView({
               `Participación food truck en ${event.name} (${new Date().getFullYear()})`,
             );
             const mailBody = encodeURIComponent(
-              `Hola ${event.contactPerson || ''},\n\nTe escribimos desde The Flames para consultar fechas y disponibilidad para participar con nuestro food truck en la próxima edición de ${event.name}.\n\nUn saludo.`,
+              `Hola ${event.contactPerson || ''},\n\nTe escribimos desde nuestro food truck para consultar fechas y disponibilidad para participar con nuestro food truck en la próxima edición de ${event.name}.\n\nUn saludo.`,
             );
 
             return (

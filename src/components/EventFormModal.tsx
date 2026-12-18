@@ -548,7 +548,7 @@ export function EventFormModal({
                   maxLength={FIELD_LIMITS.foodTrucksPresent}
                   value={foodTrucksPresent}
                   onChange={(e) => setFoodTrucksPresent(e.target.value)}
-                  placeholder="Ej. The Flames, Tacos del Norte, Dulce Caravana..."
+                  placeholder="Ej. Tacos del Norte, Dulce Caravana..."
                   className="w-full px-3.5 py-2 bg-white border border-[#D7D4CA] rounded-lg text-sm text-[#242624] focus:outline-none focus:border-[#2E5A3E]"
                 />
               </div>
