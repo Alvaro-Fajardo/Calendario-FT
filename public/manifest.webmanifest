@@ -1,0 +1,14 @@
+{
+  "name": "Calendario FT",
+  "short_name": "Calendario FT",
+  "description": "Calendario anual, registro histórico de eventos y alarmas de recontratación para food trucks.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F4F0",
+  "theme_color": "#2E5A3E",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
