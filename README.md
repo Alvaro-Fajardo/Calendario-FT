@@ -1,20 +1,17 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Calendario FT
 
-# Run and deploy your AI Studio app
+Calendario anual de eventos para food trucks: portada, calendario anual,
+historial de años anteriores y alarmas de recontratación con antelación
+configurable, exportación `.ics` y registro de facturación, contactos y
+logística del remolque.
 
-This contains everything you need to run your app locally.
+Cada usuario entra con su cuenta de Google y solo ve su propio calendario
+(Firebase Authentication + Firestore con reglas por propietario).
 
-View your app in AI Studio: https://ai.studio/apps/7afb584e-c877-4f43-b189-f6156bf7e003
+## Ejecutar en local
 
-## Run Locally
+Requisitos: Node.js.
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. `npm install`
+2. `npm run dev`
+3. Compilar para producción: `npm run build`

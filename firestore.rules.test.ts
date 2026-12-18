@@ -1,5 +1,5 @@
 /**
- * Verification specification for The Flames Calendar Firestore Security Rules.
+ * Verification specification for Calendario FT Firestore Security Rules.
  * Covers all 12 adversarial "Dirty Dozen" payloads against DRAFT_firestore.rules / firestore.rules.
  */
 

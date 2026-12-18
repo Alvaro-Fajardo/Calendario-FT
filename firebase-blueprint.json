@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Preferencias y perfil del propietario de The Flames Calendar.",
+      "description": "Preferencias y perfil del propietario de Calendario FT.",
       "type": "object",
       "properties": {
         "uid": {

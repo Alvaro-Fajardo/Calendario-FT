@@ -1,4 +1,4 @@
-# Security Specification — The Flames Calendar
+# Security Specification — Calendario FT
 
 ## 1. Data Invariants
 1. **Owner Isolation (PII Protection)**: Every document in `/users/{userId}` and `/events/{eventId}` belongs strictly to a single authenticated and email-verified user (`uid == request.auth.uid` / `ownerId == request.auth.uid`). No cross-user reads or writes are permitted.
