@@ -1,0 +1,6 @@
+{
+  "name": "The Flames Calendar",
+  "description": "Calendario anual, registro histórico de eventos y alarmas de recontratación para food trucks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

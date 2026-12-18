@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Preferencias y perfil del propietario de The Flames Calendar.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "defaultLeadMonths": {
+          "type": "number"
+        },
+        "defaultLeadDays": {
+          "type": "number"
+        },
+        "alarmSoundEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "defaultLeadMonths",
+        "defaultLeadDays",
+        "alarmSoundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FoodTruckEvent": {
+      "title": "FoodTruckEvent",
+      "description": "Registro anual e histórico de evento de food truck con datos de cliente, facturación y alarma de recontratación.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "contactPerson": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "startDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "endDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "eventDates": {
+          "type": "array"
+        },
+        "year": {
+          "type": "number"
+        },
+        "eventType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "eventPrice": {
+          "type": "number"
+        },
+        "hoursCount": {
+          "type": "number"
+        },
+        "earlyDropOff": {
+          "type": "boolean"
+        },
+        "earlyDropOffNotes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "myOpinion": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "rating": {
+          "type": "number"
+        },
+        "amountBilled": {
+          "type": "number"
+        },
+        "foodTrucksPresent": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "comments": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "leadMonths": {
+          "type": "number"
+        },
+        "leadDays": {
+          "type": "number"
+        },
+        "alarmDateTime": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "repeatAlarmAnnually": {
+          "type": "boolean"
+        },
+        "contactStatus": {
+          "type": "string",
+          "enum": ["pendiente", "contactado", "confirmado", "descartado"]
+        },
+        "alarmAcknowledgedForYear": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "contactPerson",
+        "phone",
+        "email",
+        "website",
+        "location",
+        "startDate",
+        "endDate",
+        "eventDates",
+        "year",
+        "eventType",
+        "eventPrice",
+        "hoursCount",
+        "earlyDropOff",
+        "earlyDropOffNotes",
+        "myOpinion",
+        "rating",
+        "amountBilled",
+        "foodTrucksPresent",
+        "comments",
+        "leadMonths",
+        "leadDays",
+        "alarmDateTime",
+        "repeatAlarmAnnually",
+        "contactStatus",
+        "alarmAcknowledgedForYear",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil privado y preferencias de alarma del usuario propietario."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/FoodTruckEvent" },
+      "description": "Eventos registrados por el propietario para el calendario anual, histórico y alarmas de recontratación."
+    }
+  }
+}
