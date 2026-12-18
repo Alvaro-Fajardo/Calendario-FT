@@ -277,7 +277,7 @@ function formatIcsLocalDateTime(dtStr: string, addMinutes = 0): string {
  * Descarga un archivo .ics compatible con Google Calendar (Android) y Apple Calendar (iPhone)
  * con alarma nativa (VALARM) y repetición anual opcional (RRULE:FREQ=YEARLY).
  */
-export function downloadEventAlarmsIcs(items: EvaluatedAlarm[], filename = 'the-flames-alarmas.ics'): void {
+export function downloadEventAlarmsIcs(items: EvaluatedAlarm[], filename = 'calendario-ft-alarmas.ics'): void {
   const validItems = items.filter((i) => ALARM_REGEX.test(i.effectiveAlarmStr));
   if (validItems.length === 0) return;
 
@@ -285,7 +285,7 @@ export function downloadEventAlarmsIcs(items: EvaluatedAlarm[], filename = 'the-
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//The Flames Calendar//Food Truck Events//ES',
+    'PRODID:-//Calendario FT//Food Truck Events//ES',
     'CALSCALE:GREGORIAN',
   ];
 
@@ -307,7 +307,7 @@ export function downloadEventAlarmsIcs(items: EvaluatedAlarm[], filename = 'the-
       .join('\n');
 
     lines.push('BEGIN:VEVENT');
-    lines.push(`UID:flames-${ev.id}-${item.cycleYear}@theflames.calendar`);
+    lines.push(`UID:calendarioft-${ev.id}-${item.cycleYear}@calendarioft.app`);
     lines.push(`DTSTAMP:${nowStamp}`);
     lines.push(`DTSTART:${dtStart}`);
     lines.push(`DTEND:${dtEnd}`);
@@ -321,7 +321,7 @@ export function downloadEventAlarmsIcs(items: EvaluatedAlarm[], filename = 'the-
     }
     lines.push('BEGIN:VALARM');
     lines.push('ACTION:DISPLAY');
-    lines.push(`DESCRIPTION:${escapeIcsText(`Recordatorio The Flames: contactar a ${ev.contactPerson || ev.name}`)}`);
+    lines.push(`DESCRIPTION:${escapeIcsText(`Recordatorio Calendario FT: contactar a ${ev.contactPerson || ev.name}`)}`);
     lines.push('TRIGGER:PT0M');
     lines.push('END:VALARM');
     lines.push('END:VEVENT');
