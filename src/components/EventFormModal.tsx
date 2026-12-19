@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, CalendarPlus, Trash2, X } from 'lucide-react';
+import { Bell, CalendarPlus, Mic, Trash2, X } from 'lucide-react';
 import {
   CONTACT_STATUS_META,
   ContactStatus,
@@ -10,6 +10,45 @@ import {
   FoodTruckEventDraft,
 } from '../types/events';
 import { buildDateRangeArray, computeAlarmFromLead } from '../utils/dateAndAlarm';
+
+
+type SpeechRec = {
+  lang: string; interimResults: boolean; continuous: boolean;
+  onresult: ((e: any) => void) | null; onerror: ((e: any) => void) | null; onend: (() => void) | null;
+  start: () => void; stop: () => void;
+};
+function getSpeechRecognition(): (new () => SpeechRec) | null {
+  const w = window as any;
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+const NUM_ES: Record<string, number> = { un:1, una:1, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10, once:11, doce:12, trece:13, catorce:14, quince:15, veinte:20, veintiuno:21, veintidos:22, veintitrés:23, veintitres:23, veinticuatro:24, veinticinco:25, veintiséis:26, veintiseis:26, veintisiete:27, veintiocho:28, veintinueve:29, treinta:30, 'treinta y uno':31 };
+const MESES: Record<string, number> = { enero:0, febrero:1, marzo:2, abril:3, mayo:4, junio:5, julio:6, agosto:7, septiembre:8, setiembre:8, octubre:9, noviembre:10, diciembre:11 };
+const DIAS: Record<string, number> = { domingo:0, lunes:1, martes:2, miércoles:3, miercoles:3, jueves:4, viernes:5, sábado:6, sabado:6 };
+function fmtDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+export function parseFechaES(texto: string, hoy = new Date()): string | null {
+  const s = ' ' + texto.toLowerCase() + ' ';
+  const base = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+  if (/ pasado mañana /.test(s)) { base.setDate(base.getDate()+2); return fmtDate(base); }
+  if (/ mañana /.test(s)) { base.setDate(base.getDate()+1); return fmtDate(base); }
+  if (/ hoy /.test(s)) return fmtDate(base);
+  const dentro = s.match(/dentro de (\d+|[a-záéíóú]+) días?/);
+  if (dentro) { const n = /^\d+$/.test(dentro[1]) ? Number(dentro[1]) : NUM_ES[dentro[1]]; if (n) { base.setDate(base.getDate()+n); return fmtDate(base); } }
+  const dm = s.match(/(?:el )?(\d{1,2}|treinta y uno|[a-záéíóú]+) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?: de (\d{4}))?/);
+  if (dm) {
+    const dia = /^\d+$/.test(dm[1]) ? Number(dm[1]) : NUM_ES[dm[1]];
+    if (dia) {
+      let anio = dm[3] ? Number(dm[3]) : base.getFullYear();
+      let f = new Date(anio, MESES[dm[2]], dia);
+      if (!dm[3] && f < base) f = new Date(anio+1, MESES[dm[2]], dia);
+      return fmtDate(f);
+    }
+  }
+  const wd = s.match(/el (domingo|lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado)/);
+  if (wd) { let diff = (DIAS[wd[1]] - base.getDay() + 7) % 7; if (diff === 0) diff = 7; base.setDate(base.getDate()+diff); return fmtDate(base); }
+  return null;
+}
 
 interface EventFormModalProps {
   isOpen: boolean;
@@ -52,6 +91,12 @@ export function EventFormModal({
   const [myOpinion, setMyOpinion] = useState('');
   const [rating, setRating] = useState<number>(4);
   const [amountBilled, setAmountBilled] = useState<string>('0');
+  const [canBringDrinks, setCanBringDrinks] = useState<'' | 'si' | 'no'>('');
+  const [staffDiscountPercent, setStaffDiscountPercent] = useState<string>('0');
+  const [usualProduct, setUsualProduct] = useState<'' | 'si' | 'no'>('');
+  const [productDescription, setProductDescription] = useState('');
+  const [voiceStatus, setVoiceStatus] = useState('');
+  const [listeningField, setListeningField] = useState('');
   const [foodTrucksPresent, setFoodTrucksPresent] = useState('');
   const [comments, setComments] = useState('');
   const [leadMonths, setLeadMonths] = useState<number>(defaultLeadMonths);
@@ -90,6 +135,10 @@ export function EventFormModal({
       setMyOpinion(editingEvent.myOpinion || '');
       setRating(editingEvent.rating ?? 4);
       setAmountBilled(String(editingEvent.amountBilled ?? 0));
+      setCanBringDrinks(editingEvent.canBringDrinks || '');
+      setStaffDiscountPercent(String(editingEvent.staffDiscountPercent ?? 0));
+      setUsualProduct(editingEvent.usualProduct || '');
+      setProductDescription(editingEvent.productDescription || '');
       setFoodTrucksPresent(editingEvent.foodTrucksPresent || '');
       setComments(editingEvent.comments || '');
       setLeadMonths(editingEvent.leadMonths ?? defaultLeadMonths);
@@ -124,6 +173,10 @@ export function EventFormModal({
       setMyOpinion(initialDraft?.myOpinion || '');
       setRating(initialDraft?.rating ?? 4);
       setAmountBilled(String(initialDraft?.amountBilled ?? 0));
+      setCanBringDrinks(initialDraft?.canBringDrinks || '');
+      setStaffDiscountPercent(String(initialDraft?.staffDiscountPercent ?? 0));
+      setUsualProduct(initialDraft?.usualProduct || '');
+      setProductDescription(initialDraft?.productDescription || '');
       setFoodTrucksPresent(initialDraft?.foodTrucksPresent || '');
       setComments(initialDraft?.comments || '');
       setLeadMonths(baseMonths);
@@ -150,6 +203,58 @@ export function EventFormModal({
     }
     setExtraDateInput('');
   };
+
+
+  const dictar = (campo: string, aplicar: (texto: string) => void) => {
+    const SR = getSpeechRecognition();
+    if (!SR) { setVoiceStatus('Este navegador no admite dictado por voz. Prueba con Chrome en Android o usa el micrófono del teclado.'); return; }
+    const rec = new SR();
+    rec.lang = 'es-ES'; rec.interimResults = true; rec.continuous = false;
+    setListeningField(campo);
+    setVoiceStatus('🎤 Escuchando… habla ahora. Si el móvil pregunta por el micrófono, pulsa «Permitir».');
+    let finalText = '';
+    rec.onresult = (e: any) => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+        else interim += e.results[i][0].transcript;
+      }
+      setVoiceStatus('🎤 ' + (finalText + interim));
+    };
+    rec.onerror = (e: any) => {
+      setListeningField('');
+      setVoiceStatus(e.error === 'not-allowed' || e.error === 'service-not-allowed'
+        ? 'El micrófono está bloqueado para esta página. En Chrome: ⋮ → Ajustes → Configuración de sitios → Micrófono → permitir esta página. O dicta con el micrófono del teclado.'
+        : `No se pudo dictar (${e.error || 'error'}). Inténtalo de nuevo o escribe el campo.`);
+    };
+    rec.onend = () => {
+      setListeningField('');
+      const texto = finalText.trim();
+      if (texto) { aplicar(texto); setVoiceStatus('✅ Dictado aplicado: «' + texto + '». Revisa los campos antes de guardar; no se ha guardado nada solo.'); }
+    };
+    try { rec.start(); } catch { setListeningField(''); setVoiceStatus('No se pudo iniciar el dictado. Inténtalo de nuevo.'); }
+  };
+
+  const dictarEvento = () => dictar('evento', (texto) => {
+    const fecha = parseFechaES(texto);
+    if (fecha) { setStartDate(fecha); setEndDate((prev) => (prev < fecha ? fecha : prev)); }
+    const limpio = texto.replace(/^(evento|nuevo evento|apunta|registra)\s+/i, '');
+    const enMatch = limpio.match(/^(.+?)\s+en\s+(.+?)(?:\s+el\s+|\s+mañana|\s+pasado mañana|\s+hoy|\s+dentro de|$)/i);
+    if (enMatch) {
+      if (!name.trim()) setName(enMatch[1].trim());
+      if (!location.trim()) setLocation(enMatch[2].trim());
+    } else if (!name.trim()) {
+      setName(limpio.replace(/\s+(el\s+\d{1,2} de \w+|mañana|pasado mañana|hoy).*$/i, '').trim());
+    }
+    setComments((prev) => (prev ? prev + '\n' : '') + 'Dictado: ' + texto);
+  });
+
+  const MicBtn = ({ campo, aplicar, label }: { campo: string; aplicar: (t: string) => void; label: string }) => (
+    <button type="button" aria-label={label} title={label} onClick={() => dictar(campo, aplicar)}
+      className={`shrink-0 p-2 rounded-lg border cursor-pointer ${listeningField === campo ? 'bg-red-600 text-white border-red-600' : 'bg-white text-[#2E5A3E] border-[#D7D4CA] hover:border-[#2E5A3E]'}`}>
+      <Mic className="w-4 h-4" />
+    </button>
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -183,6 +288,10 @@ export function EventFormModal({
       myOpinion: myOpinion.trim(),
       rating,
       amountBilled: Math.max(0, Number(amountBilled) || 0),
+      canBringDrinks,
+      staffDiscountPercent: Math.min(100, Math.max(0, Number(staffDiscountPercent) || 0)),
+      usualProduct,
+      productDescription: usualProduct === 'no' ? productDescription.trim() : '',
       foodTrucksPresent: foodTrucksPresent.trim(),
       comments: comments.trim(),
       leadMonths: Math.max(0, Math.min(24, Math.round(leadMonths))),
@@ -250,6 +359,15 @@ export function EventFormModal({
 
         {/* Cuerpo con scroll */}
         <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-7">
+          <div className="p-4 rounded-xl bg-[#E9F1EB] border border-[#2E5A3E]/30 space-y-2">
+            <button type="button" onClick={dictarEvento}
+              className={`w-full py-3 rounded-lg text-base font-semibold text-white cursor-pointer ${listeningField === 'evento' ? 'bg-red-600' : 'bg-[#2E5A3E] hover:bg-[#234730]'}`}>
+              🎤 {listeningField === 'evento' ? 'Escuchando… habla ahora' : 'Dictar evento por voz'}
+            </button>
+            <p className="text-xs text-[#585C57]">Di por ejemplo: «Festival de verano en Piera el 23 de diciembre». Rellena nombre, lugar y fecha si los detecta. También puedes escribir como siempre, o dictar campo a campo con los micrófonos 🎤. Nunca se guarda solo: revisa y pulsa Guardar.</p>
+            {voiceStatus && <p className="text-sm font-medium text-[#242624]" role="status">{voiceStatus}</p>}
+          </div>
+
           {formError && (
             <div className="p-3.5 rounded-lg border border-red-300 bg-red-50 text-sm text-red-800">
               {formError}
@@ -266,6 +384,7 @@ export function EventFormModal({
                 <label className="block text-xs font-medium text-[#242624] mb-1">
                   Nombre del evento *
                 </label>
+                <div className="flex gap-2">
                 <input
                   type="text"
                   required
@@ -275,6 +394,8 @@ export function EventFormModal({
                   placeholder="Ej. Festival Gastronómico de Verano"
                   className="w-full px-3.5 py-2 bg-white border border-[#D7D4CA] rounded-lg text-sm text-[#242624] focus:outline-none focus:border-[#2E5A3E]"
                 />
+                <MicBtn campo="name" label="Dictar nombre del evento" aplicar={(tx) => setName(tx)} />
+                </div>
               </div>
 
               <div>
@@ -298,6 +419,7 @@ export function EventFormModal({
                 <label className="block text-xs font-medium text-[#242624] mb-1">
                   Lugar
                 </label>
+                <div className="flex gap-2">
                 <input
                   type="text"
                   maxLength={FIELD_LIMITS.location}
@@ -306,6 +428,8 @@ export function EventFormModal({
                   placeholder="Ciudad, recinto o dirección"
                   className="w-full px-3.5 py-2 bg-white border border-[#D7D4CA] rounded-lg text-sm text-[#242624] focus:outline-none focus:border-[#2E5A3E]"
                 />
+                <MicBtn campo="location" label="Dictar lugar" aplicar={(tx) => setLocation(tx)} />
+                </div>
               </div>
 
               <div>
@@ -375,8 +499,18 @@ export function EventFormModal({
                   ))}
                 </div>
               </div>
+                <div>
+              <label className="block text-xs font-medium text-[#242624] mb-1">¿Podemos llevar bebidas?</label>
+              <select value={canBringDrinks} onChange={(e) => setCanBringDrinks(e.target.value as '' | 'si' | 'no')}
+                className="w-full md:w-1/2 px-3.5 py-2 bg-white border border-[#D7D4CA] rounded-lg text-sm text-[#242624] focus:outline-none focus:border-[#2E5A3E]">
+                <option value="">Sin indicar</option>
+                <option value="si">Sí</option>
+                <option value="no">No</option>
+              </select>
+            </div>
             </div>
           </fieldset>
+
 
           {/* Sección 2: Cliente y contacto */}
           <fieldset className="space-y-4">
@@ -388,6 +522,7 @@ export function EventFormModal({
                 <label className="block text-xs font-medium text-[#242624] mb-1">
                   Persona de contacto
                 </label>
+                <div className="flex gap-2">
                 <input
                   type="text"
                   maxLength={FIELD_LIMITS.contactPerson}
@@ -396,6 +531,8 @@ export function EventFormModal({
                   placeholder="Nombre y apellidos"
                   className="w-full px-3.5 py-2 bg-white border border-[#D7D4CA] rounded-lg text-sm text-[#242624] focus:outline-none focus:border-[#2E5A3E]"
                 />
+                <MicBtn campo="contact" label="Dictar persona de contacto" aplicar={(tx) => setContactPerson(tx)} />
+                </div>
               </div>
 
               <div>
@@ -508,6 +645,36 @@ export function EventFormModal({
               </div>
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-[#242624] mb-1">% de descuento al staff</label>
+                <input type="number" min={0} max={100} step="0.5" value={staffDiscountPercent}
+                  onChange={(e) => setStaffDiscountPercent(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-white border border-[#D7D4CA] rounded-lg text-sm font-mono tabular-nums text-[#242624] focus:outline-none focus:border-[#2E5A3E]" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#242624] mb-1">¿Llevamos el producto de siempre?</label>
+                <select value={usualProduct} onChange={(e) => setUsualProduct(e.target.value as '' | 'si' | 'no')}
+                  className="w-full px-3.5 py-2 bg-white border border-[#D7D4CA] rounded-lg text-sm text-[#242624] focus:outline-none focus:border-[#2E5A3E]">
+                  <option value="">Sin indicar</option>
+                  <option value="si">Sí, lo de siempre</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+              {usualProduct === 'no' && (
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-[#242624] mb-1">¿Qué llevamos entonces? Descríbelo</label>
+                  <div className="flex gap-2">
+                    <textarea rows={2} maxLength={FIELD_LIMITS.productDescription} value={productDescription}
+                      onChange={(e) => setProductDescription(e.target.value)}
+                      placeholder="Ej. Solo hamburguesas y patatas, sin parrilla completa..."
+                      className="w-full px-3.5 py-2 bg-white border border-[#D7D4CA] rounded-lg text-sm text-[#242624] focus:outline-none focus:border-[#2E5A3E]" />
+                    <MicBtn campo="product" label="Dictar qué producto llevamos" aplicar={(tx) => setProductDescription((prev) => (prev ? prev + ' ' : '') + tx)} />
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="p-4 rounded-lg bg-[#F5F4F0] border border-[#E2E0D8] space-y-3">
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
@@ -601,6 +768,7 @@ export function EventFormModal({
               <label className="block text-xs font-medium text-[#242624] mb-1">
                 Comentarios adicionales
               </label>
+              <div className="flex gap-2">
               <textarea
                 rows={3}
                 maxLength={FIELD_LIMITS.comments}
@@ -609,6 +777,8 @@ export function EventFormModal({
                 placeholder="Notas libres: toma eléctrica, permisos, horarios de descarga, acuerdos especiales..."
                 className="w-full px-3.5 py-2 bg-white border border-[#D7D4CA] rounded-lg text-sm text-[#242624] focus:outline-none focus:border-[#2E5A3E]"
               />
+              <MicBtn campo="comments" label="Dictar comentarios" aplicar={(tx) => setComments((prev) => (prev ? prev + ' ' : '') + tx)} />
+              </div>
             </div>
           </fieldset>
 

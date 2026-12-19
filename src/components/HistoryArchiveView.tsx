@@ -76,6 +76,7 @@ export function HistoryArchiveView({
           ev.contactPerson.toLowerCase().includes(q) ||
           ev.location.toLowerCase().includes(q) ||
           ev.myOpinion.toLowerCase().includes(q) ||
+            (ev.productDescription || '').toLowerCase().includes(q) ||
           ev.foodTrucksPresent.toLowerCase().includes(q) ||
           ev.comments.toLowerCase().includes(q)
         );
@@ -366,6 +367,13 @@ export function HistoryArchiveView({
                   )}
                   <p className="text-xs text-[#242624] leading-relaxed">
                     {ev.comments || 'Sin comentarios adicionales.'}
+                  </p>
+                  <p className="text-xs text-[#242624]">
+                    Bebidas: {ev.canBringDrinks === 'si' ? 'Sí, podemos llevar' : ev.canBringDrinks === 'no' ? 'No podemos llevar' : 'Sin indicar'}
+                    {' · '}Descuento staff: {ev.staffDiscountPercent ? `${ev.staffDiscountPercent}%` : '0%'}
+                  </p>
+                  <p className="text-xs text-[#242624]">
+                    Producto: {ev.usualProduct === 'si' ? 'Lo de siempre' : ev.usualProduct === 'no' ? (ev.productDescription || 'Distinto al de siempre (sin descripción)') : 'Sin indicar'}
                   </p>
                 </div>
               </div>
