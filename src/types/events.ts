@@ -21,6 +21,10 @@ export interface FoodTruckEvent {
   myOpinion: string;
   rating: number; // 0-5
   amountBilled: number;
+  canBringDrinks?: '' | 'si' | 'no';
+  staffDiscountPercent?: number;
+  usualProduct?: '' | 'si' | 'no';
+  productDescription?: string;
   foodTrucksPresent: string;
   comments: string;
   leadMonths: number;
@@ -93,6 +97,7 @@ export const FIELD_LIMITS = {
   myOpinion: 2000,
   foodTrucksPresent: 600,
   comments: 4000,
+  productDescription: 1000,
   alarmDateTime: 32,
   maxEventDates: 31,
 } as const;
