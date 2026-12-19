@@ -93,6 +93,10 @@ service cloud.firestore {
           'myOpinion',
           'rating',
           'amountBilled',
+          'canBringDrinks',
+          'staffDiscountPercent',
+          'usualProduct',
+          'productDescription',
           'foodTrucksPresent',
           'comments',
           'leadMonths',
@@ -124,6 +128,10 @@ service cloud.firestore {
           'myOpinion',
           'rating',
           'amountBilled',
+          'canBringDrinks',
+          'staffDiscountPercent',
+          'usualProduct',
+          'productDescription',
           'foodTrucksPresent',
           'comments',
           'leadMonths',
@@ -158,6 +166,10 @@ service cloud.firestore {
         && data.myOpinion is string && data.myOpinion.size() <= 2000
         && data.rating is int && data.rating >= 0 && data.rating <= 5
         && (data.amountBilled is int || data.amountBilled is float) && data.amountBilled >= 0 && data.amountBilled <= 10000000
+        && (!('canBringDrinks' in data) || data.canBringDrinks in ['', 'si', 'no'])
+        && (!('staffDiscountPercent' in data) || ((data.staffDiscountPercent is int || data.staffDiscountPercent is float) && data.staffDiscountPercent >= 0 && data.staffDiscountPercent <= 100))
+        && (!('usualProduct' in data) || data.usualProduct in ['', 'si', 'no'])
+        && (!('productDescription' in data) || (data.productDescription is string && data.productDescription.size() <= 1000))
         && data.foodTrucksPresent is string && data.foodTrucksPresent.size() <= 600
         && data.comments is string && data.comments.size() <= 4000
         && data.leadMonths is int && data.leadMonths >= 0 && data.leadMonths <= 24
@@ -250,6 +262,14 @@ service cloud.firestore {
             'myOpinion',
             'rating',
             'amountBilled',
+            'canBringDrinks',
+            'staffDiscountPercent',
+            'usualProduct',
+            'productDescription',
+          'canBringDrinks',
+          'staffDiscountPercent',
+          'usualProduct',
+          'productDescription',
             'foodTrucksPresent',
             'comments',
             'leadMonths',
